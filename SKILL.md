@@ -55,11 +55,13 @@ Para cada frente delegada, monte um briefing curto e autocontido (o subagente n�
 desta conversa):
 
 - **Role**: título curto e distinto (ex.: `Arquiteto de Docs`, `Engenheiro de Testes`, `Revisor Técnico`).
-- **Model** *(obrigatório passar explicitamente — não deixe omitido/default)*: escolha o tier adequado em [modelos-e-tiers.md](./references/modelos-e-tiers.md):
-  - `"flash_lite"` para auditorias de leitura, varreduras e checagens mecânicas;
-  - `"flash"` para implementação bem especificada, documentação técnica e testes;
-  - `"pro"` (ou `"inherit"`) apenas para decisões de arquitetura, debugging difícil ou revisão crítica.
-  - No plano curto mostrado ao usuário antes de disparar, indique o tier entre colchetes (ex.: `Auditoria Docs [flash_lite]`, `Código e Testes [flash]`).
+- **Model** *(obrigatório passar explicitamente — não deixe omitido/default)*: siga [modelos-e-tiers.md](./references/modelos-e-tiers.md):
+  - No `invoke_subagent` *(preferência explícita do usuário por Helium — evite aliases genéricos `flash`/`flash_lite`, que o backend costuma mapear para Hydrogen)*:
+    - `"Gemini Helium (Low)"` para auditorias de leitura, varreduras e checagens mecânicas;
+    - `"Gemini Helium (Medium)"` para implementação bem especificada, documentação técnica e testes;
+    - `"Gemini Helium (High)"` (ou `"inherit"`) apenas para decisões de arquitetura, debugging difícil ou revisão crítica.
+  - No `run_workflow` (Python, onde o runtime só aceita tiers genéricos): use `"flash_lite"`, `"flash"` ou `"pro"`.
+  - No plano curto mostrado ao usuário antes de disparar, indique o modelo entre colchetes (ex.: `Auditoria Docs [Helium Low]`, `Código e Testes [Helium Medium]`).
 - **Workspace**:
   - `"inherit"` para leitura/pesquisa ou edições em arquivos estritamente disjuntos;
   - `"share"` ou `"branch"` quando vários agentes precisarem editar código/testar em paralelo sem conflito.

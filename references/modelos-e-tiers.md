@@ -4,17 +4,28 @@
 
 ---
 
-## 1. Tiers para `invoke_subagent` e `run_workflow`
+## 1. Modelos para `invoke_subagent` e `run_workflow`
 
-Nas ferramentas internas de orquestração (`invoke_subagent(Model=...)` e `agent(model=...)` no
-`run_workflow`), use **exclusivamente** os 4 valores aceitos pelo runtime:
+### A. `invoke_subagent(Model=...)` — Preferência explícita por Helium
+O `invoke_subagent` aceita nomes exatos de modelo quando solicitados explicitamente. **Use os nomes
+da família Helium abaixo** (em vez dos aliases genéricos `flash`/`flash_lite`, que o backend costuma
+resolver para Hydrogen):
 
-| Tier (`Model`) | Quando usar | Scaffolding necessário no prompt |
+| `Model` no `invoke_subagent` | Quando usar | Scaffolding necessário no prompt |
 |---|---|---|
-| `"pro"` | Arquitetura, decisões ambíguas, debugging difícil, revisão crítica final | Mínimo — foque em objetivo, restrições e critério de pronto |
-| `"flash"` | Implementação bem especificada, documentação técnica, escrita de testes, scripts | Moderado — escopo exato de arquivos, formato esperado e 1 exemplo se ajudar |
-| `"flash_lite"` | Varreduras em lote, extração, formatação, checagens mecânicas de checklist | Alto — passo a passo fechado, formato rígido de saída; **nunca** confie autoavaliação crítica a este tier |
-| `"inherit"` | Padrão quando o subagente deve manter o mesmo modelo da sessão principal | Conforme o modelo ativo da sessão |
+| `"Gemini Helium (High)"` (ou `"XHigh"`) | Arquitetura, decisões ambíguas, debugging difícil, revisão crítica final | Mínimo — foque em objetivo, restrições e critério de pronto |
+| `"Gemini Helium (Medium)"` | Implementação bem especificada, documentação técnica, escrita de testes, scripts | Moderado — escopo exato de arquivos, formato esperado e 1 exemplo se ajudar |
+| `"Gemini Helium (Low)"` | Auditorias de leitura, varreduras em lote, extração, formatação, checagens mecânicas | Alto — passo a passo fechado, formato rígido de saída; **nunca** confie autoavaliação crítica a este nível |
+| `"inherit"` | Apenas quando o subagente precisar herdar exatamente o modelo da sessão principal | Conforme o modelo ativo da sessão |
+
+*(Fallback em caso de cota/indisponibilidade do Helium: `"Gemini Neon (High|Medium|Low)"` ou `"Gemini Carbon (High|Medium|Low)"`.)*
+
+### B. `run_workflow` (`agent(model=...)`) — Apenas tiers genéricos
+No `run_workflow` em Python, o runtime aceita **exclusivamente** os 4 tiers:
+- `"pro"` → arquitetura e revisão crítica
+- `"flash"` → implementação, docs e testes
+- `"flash_lite"` → varreduras e checagens mecânicas em lote
+- `"inherit"` → herda o modelo da sessão atual
 
 ---
 
